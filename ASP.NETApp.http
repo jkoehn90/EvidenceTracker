@@ -1,0 +1,25 @@
+@host = https://localhost:7172
+
+POST {{host}}/api/Cases
+Content-Type: application/json
+
+{
+  "caseNumber": "MFAD-2026-001",
+  "title": "Sample billing review",
+  "status": "Open"
+}
+
+###
+
+POST {{host}}/api/EvidenceItems
+Content-Type: application/json
+
+{
+  "caseId": 1,
+  "description": "Laptop, serial XYZ123",
+  "status": "In Custody"
+}
+
+###
+
+GET {{host}}/api/Cases
