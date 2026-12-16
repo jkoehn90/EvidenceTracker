@@ -44,20 +44,15 @@ public class CasesController : ControllerBase
             return BadRequest();
         }
 
-        _context.Entry(caseItem).State = EntityState.Modified;
+        var existing = await _context.Cases.FindAsync(id);
+        if (existing == null)
+        {
+            return NotFound();
+        }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!CaseExists(id))
-            {
-                return NotFound();
-            }
-            throw;
-        }
+        // Copies values onto the tracked row; EF flags only the properties that differ
+        _context.Entry(existing).CurrentValues.SetValues(caseItem);
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -86,10 +81,5 @@ public class CasesController : ControllerBase
         await _context.SaveChangesAsync();
 
         return NoContent();
-    }
-
-    private bool CaseExists(int id)
-    {
-        return _context.Cases.Any(e => e.ID == id);
     }
 }

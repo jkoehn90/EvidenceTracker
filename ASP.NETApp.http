@@ -23,3 +23,30 @@ Content-Type: application/json
 ###
 
 GET {{host}}/api/Cases
+
+###
+
+POST {{host}}/api/EvidenceItems/1/transfer
+Content-Type: application/json
+
+{
+  "toPerson": "Analyst J. Smith",
+  "reason": "Forensic imaging"
+}
+
+###
+
+GET {{host}}/api/AuditLogs
+
+###
+
+PUT {{host}}/api/Cases/1
+Content-type: application/json
+
+{
+  "id": 1,
+  "caseNumber": "MFAD-2026-001",
+  "title": "Sample billing review (updated)",
+  "status": "Open",
+  "openedAt": "2026-12-15T23:34:02.6445962"
+}

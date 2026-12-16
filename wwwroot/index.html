@@ -1,0 +1,103 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Evidence Tracker</title>
+    <style>
+        body {
+            font-family: Segoe UI, sans-serif;
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-bottom: 1.5rem;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        input {
+            margin-right: 6px;
+            padding: 4px;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+    <h1>Evidence Tracker</h1>
+
+    <h2>Case Dashboard</h2>
+    <table id="dash">
+        <thead><tr><th>Case #</th><th>Title</th><th>Status</th><th>Evidence items</th><th>In custody</th></tr></thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Transfer Evidence</h2>
+    <p>
+        <input id="itemId" type="number" placeholder="Evidence item ID">
+        <input id="toPerson" placeholder="Transfer to">
+        <input id="reason" placeholder="Reason">
+        <button id="go">Transfer</button>
+    </p>
+    <p id="msg"></p>
+
+    <h2>Recent Audit Log</h2>
+    <ul id="audit"></ul>
+
+    <script>
+    function loadDashboard() {
+      $.ajax({ url: '/api/Dashboard', method: 'GET' }).done(function (rows) {
+        var $body = $('#dash tbody').empty();
+        rows.forEach(function (r) {
+          $('<tr>')
+            .append($('<td>').text(r.caseNumber))
+            .append($('<td>').text(r.title))
+            .append($('<td>').text(r.caseStatus))
+            .append($('<td>').text(r.evidenceCount))
+            .append($('<td>').text(r.inCustodyCount))
+            .appendTo($body);
+        });
+      });
+    }
+
+    function loadAudit() {
+      $.ajax({ url: '/api/AuditLogs', method: 'GET' }).done(function (logs) {
+        var $list = $('#audit').empty();
+        logs.slice(0, 15).forEach(function (a) {
+          $('<li>').text(a.changedAt + ' - ' + a.action + ' ' + a.entityName + ' #' + a.entityId).appendTo($list);
+        });
+      });
+    }
+
+    $('#go').on('click', function () {
+      var id = $('#itemId').val();
+      $.ajax({
+        url: '/api/EvidenceItems/' + id + '/transfer',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({ toPerson: $('#toPerson').val(), reason: $('#reason').val() })
+      }).done(function (ev) {
+        $('#msg').text('Transferred from ' + ev.fromPerson + ' to ' + ev.toPerson + '.');
+        loadDashboard();
+        loadAudit();
+      }).fail(function (xhr) {
+        $('#msg').text('Transfer failed (' + xhr.status + '): ' + xhr.responseText);
+      });
+    });
+
+    loadDashboard();
+    loadAudit();
+    </script>
+</body>
+</html>

@@ -96,4 +96,41 @@ public class EvidenceItemsController : ControllerBase
     {
         return _context.EvidenceItems.Any(e => e.Id == id);
     }
+
+    [HttpPost("{id}/transfer")]
+    public async Task<ActionResult<CustodyEvent>> Transfer(int id, TransferRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.ToPerson))
+        {
+            return BadRequest("ToPerson is required.");
+        }
+
+        var item = await _context.EvidenceItems.FindAsync(id);
+        if (item == null)
+        {
+            return NotFound();
+        }
+
+        // The previous holder is whoever received the item in the last transfer
+        var last = await _context.CustodyEvents
+            .Where(e => e.EvidenceItemId == id)
+            .OrderByDescending(e => e.OccurredAt)
+            .FirstOrDefaultAsync();
+
+        var custodyEvent = new CustodyEvent
+        {
+            EvidenceItemId = id,
+            FromPerson = last?.ToPerson ?? "Intake",
+            ToPerson = request.ToPerson,
+            Reason = request.Reason ?? "",
+            OccurredAt = DateTime.UtcNow
+        };
+
+        _context.CustodyEvents.Add(custodyEvent);
+        await _context.SaveChangesAsync();
+
+        return Ok(custodyEvent);
+    }
 }
+
+public record TransferRequest(string ToPerson, string? Reason);
