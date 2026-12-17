@@ -50,3 +50,11 @@ Content-type: application/json
   "status": "Open",
   "openedAt": "2026-12-15T23:34:02.6445962"
 }
+
+###
+
+GET {{host}}/api/Dashboard
+
+###
+
+GET {{host}}/api/Dashboard/1/summary
