@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="../EvidenceTracker.Tests/EvidenceTracker.Tests.csproj" Id="d0fc8caf-08da-4e4c-9c27-e7777a7ad59d" />
   <Project Path="EvidenceTracker.csproj" />
 </Solution>
